@@ -1,0 +1,255 @@
+# The PCX Companion
+
+**What the ZSoft PCX specification doesn't tell you.**
+
+PCX is one of the oldest image formats still in circulation (ZSoft,
+PC Paintbrush, 1985). Its specification — the "ZSoft Technical Reference
+Manual" — fits in a few pages and answers the *what*. This document is
+about the *how* and the *why*: the geometry traps, the padding arithmetic,
+the RLE edge cases, and the degenerate inputs that have burned real
+decoders in major, widely deployed software.
+
+Everything in here was verified against real files and round-trip tests,
+not against folklore.
+
+**Authorship:** Dino & Vibe. **License/disclaimer:** see [README.md](README.md).
+
+---
+
+## 1. The geometry matrix
+
+The header carries two fields that together define the pixel layout:
+
+- `BitsPerPixel` — bits per pixel *per plane* (1, 2, 4 or 8)
+- `NPlanes` — number of planes (1, 2, 3, 4)
+
+The product `BitsPerPixel * NPlanes` determines the color depth, but the
+*factorization* determines the byte layout. Two files with the same color
+depth can be laid out completely differently:
+
+| BitsPerPixel | NPlanes | Colors | Layout in the wild | Prevalence |
+|---|---|---|---|---|
+| 1 | 1 | 2 | packed, monochrome | common |
+| 1 | 2 | 4 | planar, CGA-style | rare |
+| 1 | 3 | 8 | planar, EGA R,G,B | rare |
+| 1 | 4 | 16 | planar, EGA IRGB | **the** standard 16-color form |
+| 2 | 1 | 4 | packed, CGA-style | very rare |
+| 2 | 2 | 16 | planar | virtually nonexistent |
+| 4 | 1 | 16 | packed | rare — many tools cannot read it |
+| 4 | 4 | 4096 | planar | rare |
+| 8 | 1 | 256 | packed | **the** standard 256-color form |
+| 8 | 3 | 16.7M | planar RGB | the standard "24-bit" form |
+
+Terms used here:
+
+- **planar ("row-planar")** — each scanline is stored as `NPlanes`
+  consecutive blocks of `BytesPerLine` bytes; plane 0 of row 0 is followed
+  by plane 1 of row 0, then the next row starts. Pixel bit `n` comes from
+  plane `n` (plane 0 = least significant bit).
+- **packed** — `NPlanes = 1` and multiple pixels share a byte, MSB first.
+
+**Trap 1: the "2 bpp" files.** Wikipedia's table of common PCX formats
+does not list 2 bpp at all. Files with `BitsPerPixel = 2` are legal per
+the spec, were written by PC Paintbrush for CGA, and are rejected or
+corrupted by a surprising number of modern tools. If your decoder handles
+`bits * planes` generically (see section 3), they cost you nothing extra.
+
+**Trap 2: 4 bpp packed.** A 16-color file as `4 bpp x 1 plane` is legal
+and used by some writers, but decoders written against "the" 16-color
+form (1 bpp x 4 planes) will misread it completely — same colors, four
+times the reported pixel width. Never branch your decoder on color count;
+branch on `BitsPerPixel` and `NPlanes`.
+
+---
+
+## 2. BytesPerLine: the padding, derived
+
+The header field `BytesPerLine` is "number of bytes per scan line per
+color plane (always even for .PCX files)". The spec never derives this.
+Here is the derivation:
+
+A scanline plane holds `W` pixels of `bpp` bits each:
+
+```
+bits        = W * bpp
+bytes       = ceil(bits / 8)            = (bits + 7) >> 3
+even bytes  = bytes rounded up to even  = ((bits + 15) >> 4) << 1
+```
+
+So for the general case:
+
+```
+BytesPerLine_min = ((W * bpp + 15) >> 4) << 1
+```
+
+Examples (all verified):
+
+| W | bpp | bits | ceil/8 | even | formula |
+|---|---|---|---|---|---|
+| 320 | 1 | 320 | 40 | 40 | (320+15)>>4 <<1 = 20<<1 = 40 |
+| 321 | 1 | 321 | 41 | 42 | (321+15)>>4 <<1 = 21<<1 = 42 |
+| 320 | 4 | 1280 | 160 | 160 | (1280+15)>>4 <<1 = 80<<1 = 160 |
+| 100 | 2 | 200 | 25 | 26 | (200+15)>>4 <<1 = 13<<1 = 26 |
+
+Rules of thumb:
+
+- **Encoder:** write `BytesPerLine_min` (or a larger even value). Pad
+  bits with zeros. Every plane of every line gets the same count.
+- **Decoder:** trust the *header value*, not your own minimum. Some
+  writers pad more than required. The spec's own warning stands — a
+  decoder that computes line size from geometry alone will desynchronize
+  on files with generous padding.
+
+This is not hypothetical. A widely deployed Python imaging library had a
+security advisory (CVE-2020-35653, "Don't trust the passed in stride")
+and, years later, further hardening of its PCX planar row-size arithmetic
+— both times because line size was computed instead of read. A second
+open-source decoder fixed the same class of bug the same way. Compute the
+minimum, then *use the header's* value.
+
+---
+
+## 3. Reading rows generically (and getting 2/4 bpp for free)
+
+The correct per-row decode works on bits, not on special cases:
+
+```
+row buffer: NPlanes * BytesPerLine bytes, RLE-decoded
+
+for x in 0..W-1:
+    index = 0
+    for plane in 0..NPlanes-1:
+        index = (index << 1) | bit(plane, x)
+    pixel[x] = index
+```
+
+with, for `bpp == 1`:
+
+```
+bit(plane, x) = (row[plane * BytesPerLine + (x >> 3)] >> (7 - (x & 7))) & 1
+```
+
+and for `bpp` of 2, 4, 8: extract the pixel from
+`row[plane * BytesPerLine + (x * bpp) >> 3]`, taking the top bits first.
+
+Branch on `BitsPerPixel` and `NPlanes`, never on "number of colors".
+This one loop shape handles every geometry in the matrix above, including
+the rare ones.
+
+---
+
+## 4. RLE: the exact rules and where encoders go wrong
+
+The RLE is simple and has exactly four rules:
+
+1. A byte `b` with `b < 0xC0` is a literal of count 1.
+2. A byte `b` with `b >= 0xC0` is a count: `count = b & 0x3F`, followed
+   by exactly one data byte. `count` ranges from 0 to 63.
+3. Therefore a *data* byte that is itself `>= 0xC0` and has count 1
+   **must** be escaped: emit `0xC1, b`. An encoder that writes such a
+   byte raw produces files that half the world's decoders corrupt.
+4. Runs never cross scanline boundaries. Each line's RLE stream decodes
+   to exactly `NPlanes * BytesPerLine` bytes; the decoder should enforce
+   this and reset state per line.
+
+Traps:
+
+- **Count 0** (`0xC0`) is legal ("repeat 0 times") — skip it silently.
+- **The 63 limit:** runs longer than 63 must be split. Encoders that
+  emit counts > 63 corrupt the bit stream.
+- **Don't "optimize" away count-1 escapes** on the encoder side. The
+  `if ((cnt == 1) && (0xC0 != (0xC0 & byt)))` in the original ZSoft
+  sample code is the whole contract; keep it verbatim.
+
+---
+
+## 5. The header is signed — treat every field as hostile
+
+The PCX header was designed on a 16-bit, signed-int machine. All 2-byte
+fields are best read as **signed 16-bit integers**. Consequences:
+
+- `Xmin, Ymin, Xmax, Ymax` — the real geometry. Compute
+  `W = Xmax - Xmin + 1`, `H = Ymax - Ymin + 1`, then sanity-check
+  (`0 < W`, `0 < H`, sane upper bound). A corrupted or hostile file can
+  hand you negative widths or a claimed 65535 x 65535.
+- `HscreenSize / VscreenSize` (offsets 70/72, added with PC Paintbrush
+  IV) — intended as display device size, frequently negative or garbage
+  in real files. **Never use them for layout.** Decorate your UI with
+  them at most.
+- `HRes / VRes` — advisory. Same treatment.
+
+The general principle: **every input is evil input.** Parse defensively,
+validate everything against the geometry you will actually allocate, and
+fail closed. Files that "mostly decode" are the dangerous ones.
+
+---
+
+## 6. Palettes: the two locations and the degenerate cases
+
+**16-color palette** — lives in the header (48 bytes, 16 x RGB at offsets
+16..63). On early EGA hardware these bytes were interpreted with 2 bits
+per channel (0..63 range), but the header bytes themselves are full
+0..255 values. Do not rescale them on read.
+
+**256-color palette** — appended at the *end* of the file: one marker
+byte `0x0C` followed by 768 bytes, i.e. at `filesize - 769`. Find it by
+*seeking to that offset and checking the marker*, not by "read the last
+769 bytes and hope". Some files carry trailing garbage; some claim
+version 5 but lack the palette entirely.
+
+**Degenerate palettes deserve their own paragraph:**
+
+- A 256-color file whose palette is *entirely zeros* (all black) is legal
+  per the format and decodes "fine" — and can render a viewer unusable,
+  because any UI elements colored from the palette become invisible.
+  Consider refusing or warning on all-black palettes at load time.
+- Low-depth images carry fewer colors than an interactive editor needs.
+  A 1 bpp image has 2 colors; a competent editor needs at least a third
+  (a neutral middle tone). Injecting a color into the palette on load is
+  legitimate — but it makes the palette *dirty* relative to the file:
+  the image can no longer be saved back in its original depth without
+  loss. Track this state explicitly ("palette modified") and refuse or
+  re-encode-with-dialog when saving. Silent downgrades are how data loss
+  happens.
+
+---
+
+## 7. Field checklists
+
+**Decode checklist:**
+
+1. Read 128-byte header. Check manufacturer `0x0A`, encoding `1`,
+   `BitsPerPixel` in {1,2,4,8}, `NPlanes` in {1..4}.
+2. Compute `W`, `H` from the window. Sanity-check.
+3. Read `BytesPerLine` from the header; verify it is even and
+   `>= ((W * bpp + 15) >> 4) << 1`.
+4. RLE-decode `H * NPlanes * BytesPerLine` bytes, resetting per line,
+   rejecting overflow.
+5. Assemble pixels per section 3.
+6. Locate palette by marker at `filesize - 769` (8 bpp only).
+7. Validate: bits/planes/geometry combination plausible; palette length
+   matches; trailing data noted, not trusted.
+
+**Encode checklist:**
+
+1. Choose geometry honestly (see section 1) — packed for 1/8 bpp,
+   planar for EGA-style 16 colors and 24-bit, and only write 2/4 bpp
+   packed if you also *read* them back.
+2. `BytesPerLine` even per section 2; pad with zeros.
+3. RLE with the escape rule; max run 63; no cross-line runs.
+4. Version byte: 5 for 8 bpp with tail palette; 2 for EGA-era files.
+5. Write the tail palette only for 8 bpp; `0x0C` marker + 768 bytes.
+
+---
+
+## 8. Further reading
+
+- ZSoft Technical Reference Manual (widely mirrored; search the title).
+- The PCX article on Wikipedia for the "common formats" table — and note
+  what it *omits* (2 bpp among others).
+- Public version-control history of major imaging libraries' PCX
+  decoders, which doubles as an honest list of the traps in section 2.
+
+---
+
+*The PCX Companion — Dino & Vibe. May your strides be read, never computed.*
