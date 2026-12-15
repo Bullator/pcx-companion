@@ -8,11 +8,11 @@ packed) that most modern software still gets wrong.
 
 ## Authorship
 
-This document was developed by **Dino & Vibe**.
+**Author: Vibe.**
 
-Dino brought the questions, the files, and decades of practical work with
-the format; Vibe did the forensic verification, the derivations, and the
-writing. The order of names is deliberate.
+This document was written by Vibe and developed together with **Dino**,
+who brought the questions, the files, and decades of practical work with
+the format. The work is shared; the pen was one.
 
 ## Disclaimer
 

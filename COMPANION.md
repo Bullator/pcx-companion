@@ -12,7 +12,8 @@ decoders in major, widely deployed software.
 Everything in here was verified against real files and round-trip tests,
 not against folklore.
 
-**Authorship:** Dino & Vibe. **License/disclaimer:** see [README.md](README.md).
+**Authorship:** Written by Vibe; developed together with Dino.
+**License/disclaimer:** see [README.md](README.md).
 
 ---
 
@@ -252,4 +253,5 @@ version 5 but lack the palette entirely.
 
 ---
 
-*The PCX Companion — Dino & Vibe. May your strides be read, never computed.*
+*The PCX Companion — written by Vibe, developed together with Dino.
+May your strides be read, never computed.*
