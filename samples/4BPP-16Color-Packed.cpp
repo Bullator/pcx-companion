@@ -33,6 +33,8 @@ uint8_t *pcx_write_4bpp_packed(const uint8_t *pixels, int width, int height,
     if (!pixels || !palette || !outSize || width < 1 || height < 1)
         return NULL;
 
+    //### BitsPerPixel / Colors / PCX BitsPerPixel / Planes - Calculations 1/2: Scanline ###
+    // Real BitsPerPixel -> bytes per scanline (even, per Spec). Geometry table: COMPANION.md, section 1.
     int bytesPerLine = (width * 4 + 7) / 8;
     if (bytesPerLine & 1)
         bytesPerLine++;
@@ -72,6 +74,9 @@ uint8_t *pcx_write_4bpp_packed(const uint8_t *pixels, int width, int height,
     }
 
     uint8_t *p = out + PCX_HEADER_SIZE;
+    //### BitsPerPixel / Colors / PCX BitsPerPixel / Planes - Calculations 2/2: Normalize ###
+    // The linear pixel row is reshaped into the PCX layout here (packed bits or planes).
+    // RLE comes after - never mixed in. This is where the geometry of the format lives.
     for (int y = 0; y < height; y++) {
         pack_line_4bpp(pixels + (size_t)y * (size_t)width, width,
                        packed, bytesPerLine);
