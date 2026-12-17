@@ -26,6 +26,9 @@ static void pack_plane(const uint8_t *row, int width, uint8_t *plane,
         plane[x >> 3] |= (uint8_t)(((row[x] >> bitIndex) & 1) << (7 - (x & 7)));
 }
 
+/* Scanline RLE encoding -- IDENTICAL in every sample, always.
+ * The geometries differ only in the normalization of the scanline
+ * (packed vs. planes) before packing / after unpacking. Never the RLE. */
 static int rle_line(const uint8_t *src, int n, uint8_t *dst)
 {
     int i = 0, o = 0;
@@ -111,6 +114,8 @@ uint8_t *pcx_write_1bp2p(const uint8_t *pixels, int width, int height,
     return out;
 }
 
+/* Scanline RLE decoding -- IDENTICAL in every sample, always.
+ * Same law: geometry lives in the normalization, never in the RLE. */
 static int rle_read_line(const uint8_t *src, int srcSize, int *pos,
                          uint8_t *dst, int bytesPerLine)
 {

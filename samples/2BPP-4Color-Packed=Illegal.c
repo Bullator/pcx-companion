@@ -39,8 +39,9 @@ static void pack_line_2bpp(const uint8_t *row, int width,
         packed[x >> 2] |= (uint8_t)((row[x] & 3) << (6 - 2 * (x & 3)));
 }
 
-/* Encodes exactly one scanline as RLE. Runs always stay inside
- * the line and are limited to 63 bytes at most. */
+/* Scanline RLE encoding -- IDENTICAL in every sample, always.
+ * The geometries differ only in the normalization of the scanline
+ * (packed vs. planes) before packing / after unpacking. Never the RLE. */
 static int rle_line(const uint8_t *src, int n, uint8_t *dst)
 {
     int i = 0, o = 0;
@@ -118,6 +119,8 @@ uint8_t *pcx_write_2bpp(const uint8_t *pixels, int width, int height,
     return out;
 }
 
+/* Scanline RLE decoding -- IDENTICAL in every sample, always.
+ * Same law: geometry lives in the normalization, never in the RLE. */
 static int rle_read_line(const uint8_t *src, int srcSize, int *pos,
                          uint8_t *dst, int bytesPerLine)
 {

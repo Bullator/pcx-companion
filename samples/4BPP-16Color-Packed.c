@@ -24,7 +24,9 @@ static void pack_line_4bpp(const uint8_t *row, int width,
         packed[x >> 1] |= (uint8_t)((row[x] & 0x0F) << (4 - 4 * (x & 1)));
 }
 
-/* Encode one scanline as RLE (runs <= 63, respect end of line). */
+/* Scanline RLE encoding -- IDENTICAL in every sample, always.
+ * The geometries differ only in the normalization of the scanline
+ * (packed vs. planes) before packing / after unpacking. Never the RLE. */
 static int rle_line(const uint8_t *src, int n, uint8_t *dst)
 {
     int i = 0, o = 0;
@@ -102,6 +104,8 @@ uint8_t *pcx_write_4bpp(const uint8_t *pixels, int width, int height,
     return out;
 }
 
+/* Scanline RLE decoding -- IDENTICAL in every sample, always.
+ * Same law: geometry lives in the normalization, never in the RLE. */
 static int rle_read_line(const uint8_t *src, int srcSize, int *pos,
                          uint8_t *dst, int bytesPerLine)
 {
