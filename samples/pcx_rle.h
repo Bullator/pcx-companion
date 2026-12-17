@@ -1,7 +1,26 @@
+/*
+ * METACODE -- how to read this code. (Dino's law)
+ *
+ * Target: the OLDEST C++ compiler we owe respect to -- Borland
+ * C++ 3.1 (1993) and Open Watcom 1.9. Both bit us painfully; both
+ * are honored here.
+ *   - Plain C++ only: no references, no templates, no exceptions,
+ *     no classes in the samples.
+ *   - Allocation: new[] / delete[] only -- never mixed with
+ *     malloc/free.
+ *   - Failure contract: this code early-returns with NULL (pointers)
+ *     or 0 / -1 (int results). A 1993 compiler's plain new returns
+ *     NULL on failure. A modern compiler's new throws std::bad_alloc
+ *     instead -- adapt with new (std::nothrow) to get the NULL
+ *     semantics back. NULL is the contract; the throw is your
+ *     compiler's dialect.
+ *   - Comments: // for lines, block comments do not nest.
+ */
+
 #ifndef PCX_RLE_H
 #define PCX_RLE_H
 
-#include <stdint.h>
+#include "pcx_types.h"
 
 /*
  * pcx_rle.h -- THE one scanline RLE for every geometry in samples/.

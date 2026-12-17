@@ -49,9 +49,10 @@ uint8_t *pcx_write_1bpp(const uint8_t *pixels, int width, int height,
 
     size_t capacity = PCX_HEADER_SIZE +
                       (size_t)height * (2u + 2u * (size_t)bpl) + 8u;
-    uint8_t *out = (uint8_t *)calloc(1, capacity);
+    uint8_t *out = new unsigned char[capacity];
     if (!out)
         return NULL;
+    memset(out, 0, capacity);
 
     uint8_t *h = out;
     h[0] = 0x0A;                              /* PCX magic */
@@ -69,12 +70,12 @@ uint8_t *pcx_write_1bpp(const uint8_t *pixels, int width, int height,
     put16(h + 66, (uint16_t)bpl);             /* BytesPerLine incl. padding */
     put16(h + 68, 1);                         /* PaletteInfo = color */
 
-    uint8_t *packed = (uint8_t *)malloc((size_t)bpl);
-    uint8_t *line = (uint8_t *)malloc(2u * (size_t)bpl + 2u);
+    uint8_t *packed = new unsigned char[(size_t)bpl];
+    uint8_t *line = new unsigned char[2u * (size_t)bpl + 2u];
     if (!packed || !line) {
-        free(out);
-        free(packed);
-        free(line);
+        delete[] out;
+        delete[] packed;
+        delete[] line;
         return NULL;
     }
 
@@ -87,8 +88,8 @@ uint8_t *pcx_write_1bpp(const uint8_t *pixels, int width, int height,
         p += n;
     }
 
-    free(packed);
-    free(line);
+    delete[] packed;
+    delete[] line;
     *outSize = (int)(p - out);
     return out;
 }
@@ -112,7 +113,7 @@ int pcx_read_1bpp(const uint8_t *file, int fileSize,
         bpl < (width + 7) / 8 || bpl & 1)
         return -1;
 
-    uint8_t *line = (uint8_t *)malloc((size_t)bpl);
+    uint8_t *line = new unsigned char[(size_t)bpl];
     if (!line)
         return -1;
 
@@ -127,6 +128,6 @@ int pcx_read_1bpp(const uint8_t *file, int fileSize,
         }
     }
 
-    free(line);
+    delete[] line;
     return result;
 }

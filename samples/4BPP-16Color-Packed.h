@@ -1,7 +1,26 @@
+/*
+ * METACODE -- how to read this code. (Dino's law)
+ *
+ * Target: the OLDEST C++ compiler we owe respect to -- Borland
+ * C++ 3.1 (1993) and Open Watcom 1.9. Both bit us painfully; both
+ * are honored here.
+ *   - Plain C++ only: no references, no templates, no exceptions,
+ *     no classes in the samples.
+ *   - Allocation: new[] / delete[] only -- never mixed with
+ *     malloc/free.
+ *   - Failure contract: this code early-returns with NULL (pointers)
+ *     or 0 / -1 (int results). A 1993 compiler's plain new returns
+ *     NULL on failure. A modern compiler's new throws std::bad_alloc
+ *     instead -- adapt with new (std::nothrow) to get the NULL
+ *     semantics back. NULL is the contract; the throw is your
+ *     compiler's dialect.
+ *   - Comments: // for lines, block comments do not nest.
+ */
+
 #ifndef PCX_4BPP_16COLOR_PACKED_H
 #define PCX_4BPP_16COLOR_PACKED_H
 
-#include <stdint.h>
+#include "pcx_types.h"
 
 /*
  * Standard-compatible 16-color PCX (BitsPerPixel = 4, NPlanes = 1).
@@ -14,7 +33,7 @@
  * palette : 4 color entries of 3 bytes R,G,B (12 bytes).
  * outSize : size of the returned buffer in bytes.
  *
- * Returns: malloc buffer (free with free()), NULL on error.
+ * Returns: new[] buffer (release with delete[]), NULL on failure.
  */
 uint8_t *pcx_write_4bpp(const uint8_t *pixels, int width, int height,
                         const uint8_t palette[12], int *outSize);

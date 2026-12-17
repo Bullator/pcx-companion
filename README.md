@@ -41,7 +41,10 @@ meant constructively.
   shared by every geometry. DNRY -- "Do Not Repeat Yourself": the
   geometries differ only in the scanline normalization, never in
   the RLE. Copied from the private working repository; brought into
-  shape and house conventions here.
+  shape and house conventions here. House convention: plain C++
+  aimed at the oldest compilers we respect (Borland C++ 3.1, Open
+  Watcom 1.9) -- new[]/delete[] only, NULL + early return as the
+  failure contract; see the METACODE block in every header.
 
 ## Status
 
