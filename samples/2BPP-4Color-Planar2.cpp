@@ -29,21 +29,15 @@ static void pack_plane(const uint8_t *row, int width, uint8_t *plane,
 }
 
 
-static int bytes_per_line(int width)
-{
-    int bpl = (width + 7) / 8;
-    if (bpl & 1)
-        bpl++;                /* Spec: BytesPerLine MUST be even */
-    return bpl;
-}
-
 uint8_t *pcx_write_1bp2p(const uint8_t *pixels, int width, int height,
                          const uint8_t palette[12], int *outSize)
 {
     if (!pixels || !palette || !outSize || width < 1 || height < 1)
         return NULL;
 
-    int bpl = bytes_per_line(width);
+    int bpl = (width + 7) / 8;
+    if (bpl & 1)
+        bpl++;                /* Spec: BytesPerLine MUST be even */
     int lineBytes = bpl * PLANES;
 
     *outSize = 0;
