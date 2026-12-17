@@ -24,7 +24,7 @@
  *    check below fails the build loudly if a compiler pads anyway.
  */
 
-// Der Grund for the pragmas: the struct is written to / read from the
+// The reason for the pragmas: the struct is written to / read from the
 // file as ONE block of bytes -- its memory layout IS the file format.
 // Division of labor: the pragma SHAPES the layout, the size check
 // below PROVES the result at compile time (it does not enforce -- it
