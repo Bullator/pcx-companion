@@ -10,7 +10,7 @@
  * of the PCX Companion: HOW NOT TO DO IT.
  * For recognizing it in the wild, not for imitation.
  * See COMPANION.md, section 1 ("The 4-color truth").
- * The CORRECT 2-bpp form (real 4 colors): 2BPP-4Color-Planar2.c
+ * The CORRECT 2-bpp form (real 4 colors): 2BPP-4Color-Planar2.cpp
  */
 
 #include "2BPP-4Color-Packed=Illegal.h"
@@ -42,7 +42,7 @@ static void pack_line_2bpp(const uint8_t *row, int width,
 }
 
 
-uint8_t *pcx_write_2bpp(const uint8_t *pixels, int width, int height,
+uint8_t *pcx_write_2bpp_packed(const uint8_t *pixels, int width, int height,
                         const uint8_t palette[12], int *outSize)
 {
     if (!pixels || !palette || !outSize || width < 1 || height < 1)
@@ -102,7 +102,7 @@ uint8_t *pcx_write_2bpp(const uint8_t *pixels, int width, int height,
 }
 
 
-int pcx_read_2bpp(const uint8_t *file, int fileSize,
+int pcx_read_2bpp_packed(const uint8_t *file, int fileSize,
                   uint8_t *pixels, int width, int height,
                   uint8_t palette[12])
 {

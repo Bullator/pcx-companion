@@ -28,7 +28,7 @@ static void pack_plane(const uint8_t *row, int width, uint8_t *plane,
 }
 
 
-uint8_t *pcx_write_1bp4p(const uint8_t *pixels, int width, int height,
+uint8_t *pcx_write_4bpp_planar4(const uint8_t *pixels, int width, int height,
                          const uint8_t palette[48], int *outSize)
 {
     if (!pixels || !palette || !outSize || width < 1 || height < 1)
@@ -90,7 +90,7 @@ uint8_t *pcx_write_1bp4p(const uint8_t *pixels, int width, int height,
 }
 
 
-int pcx_read_1bp4p(const uint8_t *file, int fileSize,
+int pcx_read_4bpp_planar4(const uint8_t *file, int fileSize,
                    uint8_t *pixels, int width, int height,
                    uint8_t palette[48])
 {

@@ -33,7 +33,7 @@
  *
  * Returns: new[] buffer (release with delete[]), NULL on failure.
  */
-uint8_t *pcx_write_2bpp(const uint8_t *pixels, int width, int height,
+uint8_t *pcx_write_2bpp_packed(const uint8_t *pixels, int width, int height,
                         const uint8_t palette[12], int *outSize);
 
 /* Reads a 2-bit PCX file back into the linear pixel array.
@@ -41,7 +41,7 @@ uint8_t *pcx_write_2bpp(const uint8_t *pixels, int width, int height,
  * palette  : receives 4 color entries of RGB (12 bytes).
  * Returns: 0 on success, -1 on format/memory errors.
  */
-int pcx_read_2bpp(const uint8_t *file, int fileSize,
+int pcx_read_2bpp_packed(const uint8_t *file, int fileSize,
                   uint8_t *pixels, int width, int height,
                   uint8_t palette[12]);
 

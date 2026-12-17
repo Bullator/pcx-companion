@@ -29,7 +29,7 @@ static void pack_line_1bpp(const uint8_t *row, int width, uint8_t *packed,
 }
 
 
-uint8_t *pcx_write_1bpp(const uint8_t *pixels, int width, int height,
+uint8_t *pcx_write_1bpp_packed(const uint8_t *pixels, int width, int height,
                         const uint8_t palette[12], int *outSize)
 {
     if (!pixels || !palette || !outSize || width < 1 || height < 1)
@@ -89,7 +89,7 @@ uint8_t *pcx_write_1bpp(const uint8_t *pixels, int width, int height,
 }
 
 
-int pcx_read_1bpp(const uint8_t *file, int fileSize,
+int pcx_read_1bpp_packed(const uint8_t *file, int fileSize,
                   uint8_t *pixels, int width, int height,
                   uint8_t palette[12])
 {
