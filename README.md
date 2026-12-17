@@ -35,6 +35,12 @@ meant constructively.
 
 - [COMPANION.md](COMPANION.md) — the technical document.
 
+- `samples/` - self-contained sample writers, one pair of C sources
+  per documented geometry (1 bpp, 1 bpp x 2 planes, 2 bpp packed,
+  1 bpp x 4 planes, 4 bpp packed, 8 bpp). Copied from the private
+  working repository; they will be brought into shape and house
+  conventions here.
+
 ## Status
 
 Work in progress. Planned additions: a self-contained sample generator
