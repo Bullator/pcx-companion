@@ -1,22 +1,11 @@
 #include "4BPP-16Color-Packed.h"
 
+#include "pcx_header.h"
 #include "pcx_rle.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-#define PCX_HEADER_SIZE 128
-
-static void put16(uint8_t *p, uint16_t v)
-{
-    p[0] = (uint8_t)(v & 0xFF);
-    p[1] = (uint8_t)(v >> 8);
-}
-
-static uint16_t get16(const uint8_t *p)
-{
-    return (uint16_t)(p[0] | ((uint16_t)p[1] << 8));
-}
 
 static void pack_line_4bpp(const uint8_t *row, int width,
                            uint8_t *packed, int count)
@@ -48,21 +37,21 @@ uint8_t *pcx_write_4bpp_packed(const uint8_t *pixels, int width, int height,
         return NULL;
     memset(out, 0, capacity);
 
-    uint8_t *h = out;
-    h[0] = 0x0A;
-    h[1] = 5;
-    h[2] = 1;
-    h[3] = 4;                                 /* 4 bits per pixel */
-    put16(h + 4, 0);
-    put16(h + 6, 0);
-    put16(h + 8, (uint16_t)(width - 1));
-    put16(h + 10, (uint16_t)(height - 1));
-    put16(h + 12, 72);
-    put16(h + 14, 72);
-    memcpy(h + 16, palette, 12);              /* Entries 0..3 in the 48-byte field */
-    h[65] = 1;                                /* NPlanes = 1 */
-    put16(h + 66, (uint16_t)bytesPerLine);
-    put16(h + 68, 1);
+    PCX_FILEHEADER *h = (PCX_FILEHEADER *)out;   /* see pcx_header.h */
+    h->Manufacturer = 10;                     /* must be 10 = "Zsoft" */
+    h->Version = 5;                           /* history, not geometry */
+    h->Encoding = 1;                          /* RLE */
+    h->BitsPerPlane = 4;                     /* 4 bpp x 1 plane = 16 colors (widely tolerated) */
+    h->MinX = 0;                              /* window, left top corner */
+    h->MinY = 0;
+    h->MaxX = (int16_t)(width - 1);           /* window, right bottom corner */
+    h->MaxY = (int16_t)(height - 1);
+    h->DPIH = 72;                             /* unreliable, everyone writes 72 */
+    h->DPIV = 72;
+    memcpy(h->Pal16, palette, 12);            /* entries 0..3 in the 48-byte field */
+    h->NumPlanes = 1;
+    h->BytesPerLine = (int16_t)bytesPerLine;            /* per plane, even -- Calculations 1/2 */
+    h->PaletteInfo = 1;                       /* color */
 
     uint8_t *packed = new unsigned char[(size_t)bytesPerLine];
     uint8_t *line = new unsigned char[2u * (size_t)bytesPerLine + 2u];
@@ -98,14 +87,15 @@ int pcx_read_4bpp_packed(const uint8_t *file, int fileSize,
 {
     if (!file || !pixels || !palette || fileSize < PCX_HEADER_SIZE)
         return -1;
-    if (file[0] != 0x0A || file[2] != 1 || file[3] != 4 || file[65] != 1)
+    const PCX_FILEHEADER *h = (const PCX_FILEHEADER *)file;
+    if (h->Manufacturer != 10 || h->Encoding != 1 ||
+        h->BitsPerPlane != 4 || h->NumPlanes != 1)
         return -1;
 
-    memcpy(palette, file + 16, 12);
-
-    int bytesPerLine = get16(file + 66);
-    int imgWidth = get16(file + 8) - get16(file + 4) + 1;
-    int imgHeight = get16(file + 10) - get16(file + 6) + 1;
+    memcpy(palette, h->Pal16, 12);
+    int bytesPerLine = h->BytesPerLine;
+    int imgWidth = h->MaxX - h->MinX + 1;
+    int imgHeight = h->MaxY - h->MinY + 1;
     if (imgWidth != width || imgHeight != height ||
         bytesPerLine < (width * 4 + 7) / 8)
         return -1;

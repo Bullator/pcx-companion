@@ -1,23 +1,12 @@
 #include "1BPP-2Color-Packed.h"
 
+#include "pcx_header.h"
 #include "pcx_rle.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-#define PCX_HEADER_SIZE 128
 #define PLANES 1
-
-static void put16(uint8_t *p, uint16_t v)
-{
-    p[0] = (uint8_t)(v & 0xFF);
-    p[1] = (uint8_t)(v >> 8);
-}
-
-static uint16_t get16(const uint8_t *p)
-{
-    return (uint16_t)(p[0] | ((uint16_t)p[1] << 8));
-}
 
 /* Packs one 1-bit plane MSB first: pixel 0 -> bit 7. */
 static void pack_line_1bpp(const uint8_t *row, int width, uint8_t *packed,
@@ -50,21 +39,21 @@ uint8_t *pcx_write_1bpp_packed(const uint8_t *pixels, int width, int height,
         return NULL;
     memset(out, 0, capacity);
 
-    uint8_t *h = out;
-    h[0] = 0x0A;                              /* PCX magic */
-    h[1] = 5;                                 /* Version 5 */
-    h[2] = 1;                                 /* RLE encoding */
-    h[3] = 1;                                 /* 1 bit per pixel per plane */
-    put16(h + 4, 0);                          /* Xmin */
-    put16(h + 6, 0);                          /* Ymin */
-    put16(h + 8, (uint16_t)(width - 1));      /* Xmax */
-    put16(h + 10, (uint16_t)(height - 1));    /* Ymax */
-    put16(h + 12, 72);                        /* Horizontal resolution */
-    put16(h + 14, 72);                        /* Vertical resolution */
-    memcpy(h + 16, palette, 12);              /* Colors 0-1; rest stays 0 */
-    h[65] = PLANES;                           /* NPlanes = 1 */
-    put16(h + 66, (uint16_t)bpl);             /* BytesPerLine incl. padding */
-    put16(h + 68, 1);                         /* PaletteInfo = color */
+    PCX_FILEHEADER *h = (PCX_FILEHEADER *)out;   /* see pcx_header.h */
+    h->Manufacturer = 10;                     /* must be 10 = "Zsoft" */
+    h->Version = 5;                           /* history, not geometry */
+    h->Encoding = 1;                          /* RLE */
+    h->BitsPerPlane = 1;                     /* 1 bpp x 1 plane = 2 colors */
+    h->MinX = 0;                              /* window, left top corner */
+    h->MinY = 0;
+    h->MaxX = (int16_t)(width - 1);           /* window, right bottom corner */
+    h->MaxY = (int16_t)(height - 1);
+    h->DPIH = 72;                             /* unreliable, everyone writes 72 */
+    h->DPIV = 72;
+    memcpy(h->Pal16, palette, 12);            /* colors 0-1; rest stays 0 */
+    h->NumPlanes = PLANES;
+    h->BytesPerLine = (int16_t)bpl;            /* per plane, even -- Calculations 1/2 */
+    h->PaletteInfo = 1;                       /* color */
 
     uint8_t *packed = new unsigned char[(size_t)bpl];
     uint8_t *line = new unsigned char[2u * (size_t)bpl + 2u];
@@ -100,14 +89,15 @@ int pcx_read_1bpp_packed(const uint8_t *file, int fileSize,
 {
     if (!file || !pixels || !palette || fileSize < PCX_HEADER_SIZE)
         return -1;
-    if (file[0] != 0x0A || file[2] != 1 || file[3] != 1 || file[65] != PLANES)
+    const PCX_FILEHEADER *h = (const PCX_FILEHEADER *)file;
+    if (h->Manufacturer != 10 || h->Encoding != 1 ||
+        h->BitsPerPlane != 1 || h->NumPlanes != PLANES)
         return -1;
 
-    memcpy(palette, file + 16, 12);
-
-    int bpl = get16(file + 66);
-    int imgWidth = get16(file + 8) - get16(file + 4) + 1;
-    int imgHeight = get16(file + 10) - get16(file + 6) + 1;
+    memcpy(palette, h->Pal16, 12);
+    int bpl = h->BytesPerLine;
+    int imgWidth = h->MaxX - h->MinX + 1;
+    int imgHeight = h->MaxY - h->MinY + 1;
     if (imgWidth != width || imgHeight != height ||
         bpl < (width + 7) / 8 || bpl & 1)
         return -1;

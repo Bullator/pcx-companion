@@ -38,7 +38,10 @@ meant constructively.
 - `samples/` - sample writers, one pair of C sources per documented
   geometry (1 bpp, 1 bpp x 2 planes, 2 bpp packed, 1 bpp x 4 planes,
   4 bpp packed, 8 bpp), plus `pcx_rle.c/.h`: THE one scanline RLE,
-  shared by every geometry. DNRY -- "Do Not Repeat Yourself": the
+  shared by every geometry, and `pcx_header.h` + `pcx_types.h`: THE
+  128-byte PCX file header as an annotated struct (one copy, every
+  writer/reader fills and reads named fields -- no more byte-offset
+  arithmetic). DNRY -- "Do Not Repeat Yourself": the
   geometries differ only in the scanline normalization, never in
   the RLE. Copied from the private working repository; brought into
   shape and house conventions here. House convention: plain C++
