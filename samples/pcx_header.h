@@ -24,6 +24,12 @@
  *    check below fails the build loudly if a compiler pads anyway.
  */
 
+// Der Grund for the pragmas: the struct is written to / read from the
+// file as ONE block of bytes -- its memory layout IS the file format.
+// Division of labor: the pragma SHAPES the layout, the size check
+// below PROVES the result at compile time (it does not enforce -- it
+// detects, loudly), and PCX_HEADER_SIZE = sizeof(...) BINDS the file
+// I/O to whatever the struct really is.
 #ifdef __WATCOMC__
 #pragma option -zp2
 #elif defined(__BORLANDC__)
@@ -87,7 +93,7 @@ struct PCX_FILEHEADER               // Must be 128 bytes long!
 
 // Compile-time guard: if THIS line fails to compile, your compiler pads
 // the struct and the header is NOT 128 bytes -- fix the packing, never
-// the struct.
+// the struct. It detects, it does not enforce; the pragma above shapes.
 typedef char PCX_FILEHEADER_SIZE_CHECK[(sizeof(PCX_FILEHEADER) == 128) ? 1 : -1];
 
 // The one header size, tied to the struct so they can never drift apart.
