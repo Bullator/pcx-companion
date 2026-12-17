@@ -1,5 +1,7 @@
 #include "4BPP-16Color-Planar4.h"
 
+#include "pcx_rle.h"
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -25,27 +27,6 @@ static void pack_plane(const uint8_t *row, int width, uint8_t *plane,
         plane[x >> 3] |= (uint8_t)(((row[x] >> bitIndex) & 1) << (7 - (x & 7)));
 }
 
-/* Scanline RLE encoding -- IDENTICAL in every sample, always.
- * The geometries differ only in the normalization of the scanline
- * (packed vs. planes) before packing / after unpacking. Never the RLE. */
-static int rle_line(const uint8_t *src, int n, uint8_t *dst)
-{
-    int i = 0, o = 0;
-    while (i < n) {
-        uint8_t v = src[i];
-        int run = 1;
-        while (i + run < n && src[i + run] == v && run < 63)
-            run++;
-        if (run > 1 || (v & 0xC0) == 0xC0) {
-            dst[o++] = (uint8_t)(0xC0 | run);
-            dst[o++] = v;
-        } else {
-            dst[o++] = v;
-        }
-        i += run;
-    }
-    return o;
-}
 
 static int bytes_per_line(int width)
 {
@@ -113,29 +94,6 @@ uint8_t *pcx_write_1bp4p(const uint8_t *pixels, int width, int height,
     return out;
 }
 
-/* Scanline RLE decoding -- IDENTICAL in every sample, always.
- * Same law: geometry lives in the normalization, never in the RLE. */
-static int rle_read_line(const uint8_t *src, int srcSize, int *pos,
-                         uint8_t *dst, int bytesPerLine)
-{
-    int i = 0;
-    while (i < bytesPerLine) {
-        if (*pos >= srcSize)
-            return -1;
-        uint8_t b = src[(*pos)++];
-        if ((b & 0xC0) == 0xC0) {
-            int count = b & 0x3F;
-            if (*pos >= srcSize || i + count > bytesPerLine)
-                return -1;
-            uint8_t v = src[(*pos)++];
-            memset(dst + i, v, (size_t)count);
-            i += count;
-        } else {
-            dst[i++] = b;
-        }
-    }
-    return 0;
-}
 
 int pcx_read_1bp4p(const uint8_t *file, int fileSize,
                    uint8_t *pixels, int width, int height,
