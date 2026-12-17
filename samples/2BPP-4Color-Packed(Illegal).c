@@ -1,4 +1,19 @@
-#include "2BPP-4Color-Packed.h"
+/* 2BPP-4Color-Packed(Illegal).c -- NEGATIV-Beispiel!
+ *
+ * WARNING: PCX 2 BitsPerPixel x 1 Plane (packed) ist auf dem Papier
+ * legal, wurde aber in der Praxis von KEINEM Programm je gelesen.
+ * Genau EIN Ausnahmefall ist dokumentiert: ein DOS-Maleditor, und
+ * nur durch ein Versehen seiner ersten Entwrfe.
+ *
+ * Diese Datei wurde automatisch erstellt (generiert) und dient
+ * MEHR ALS BEISPIEL ALS ALS PRODUKTIVER CODE. Sie ist das Lern-
+ * Stueck des PCX Companion: WIE MAN ES NICHT MACHT.
+ * Zum Erkennen im Wild, nicht zum Nachahmen.
+ * Siehe COMPANION.md, Abschnitt 1 ("The 4-color truth").
+ * Die RICHTIGE 2-bpp-Form (real 4 Farben): 2BPP-4Color-Planar2.c
+ */
+
+#include "2BPP-4Color-Packed(Illegal).h"
 
 #include <stdlib.h>
 #include <string.h>
