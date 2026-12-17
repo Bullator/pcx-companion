@@ -33,18 +33,18 @@ layout: two files with the same color depth can be laid out completely
 differently. So the matrix below starts with the real bits per pixel of
 life and lists the PCX factorizations behind each:
 
-| BitsPerPixel (real) | Colors | PCX BitsPerPixel | PCX NPlanes | Layout in the wild | Prevalence | Sample writer |
-|---|---|---|---|---|---|---|
-| 1 | 2 | 1 | 1 | packed, monochrome | **the** standard 1-bit form | `pcx1bpp.c` |
-| 2 | 4 | 1 | 2 | planar, two bit-planes | **the** correct 4-color form | `pcx1bp2p.c` |
-| 2 | 4 | 2 | 1 | packed, four 2-bit px/byte | **nonsense - see below** | `pcx2bpp.c` |
-| 3 | 8 | 1 | 3 | planar, EGA R,G,B | rare | - |
-| 4 | 16 | 1 | 4 | planar, EGA IRGB | **the** standard 16-color form | `pcx1bp4p.c` |
-| 4 | 16 | 4 | 1 | packed, two 4-bit px/byte | uncommon - widely tolerated by decoders | `pcx4bpp.c` |
-| 4 | 16 | 2 | 2 | planar | virtually nonexistent | - |
-| 8 | 256 | 8 | 1 | packed | **the** standard 256-color form | `pcx8bpp.c` |
-| 16 | 65536 | 4 | 4 | planar | **illegal** - never provided by the spec | - |
-| 24 | 16.7M | 8 | 3 | planar RGB | the standard "24-bit" form | - |
+| BitsPerPixel (real) | Colors | PCX BitsPerPixel | PCX NPlanes | Layout in the wild | Prevalence | Version byte (wild / our writer) | Sample writer |
+|---|---|---|---|---|---|---|---|
+| 1 | 2 | 1 | 1 | packed, monochrome | **the** standard 1-bit form | 0, 2 or 3 / 5 | `pcx1bpp.c` |
+| 2 | 4 | 1 | 2 | planar, two bit-planes | **the** correct 4-color form | 2 (EGA era) / 5 | `pcx1bp2p.c` |
+| 2 | 4 | 2 | 1 | packed, four 2-bit px/byte | **nonsense - see below** | none in the wild / 5 | `pcx2bpp.c` |
+| 3 | 8 | 1 | 3 | planar, EGA R,G,B | rare | 2 (EGA era) / - | - |
+| 4 | 16 | 1 | 4 | planar, EGA IRGB | **the** standard 16-color form | 0, 2 (EGA era) / 5 | `pcx1bp4p.c` |
+| 4 | 16 | 4 | 1 | packed, two 4-bit px/byte | uncommon - widely tolerated by decoders | 2 (EGA era) / 5 | `pcx4bpp.c` |
+| 4 | 16 | 2 | 2 | planar | virtually nonexistent | none / - | - |
+| 8 | 256 | 8 | 1 | packed | **the** standard 256-color form | 5 / 5 | `pcx8bpp.c` |
+| 16 | 65536 | 4 | 4 | planar | **illegal** - never provided by the spec | none / - | - |
+| 24 | 16.7M | 8 | 3 | planar RGB | the standard "24-bit" form | 5 / - | - |
 
 Terms used here:
 
@@ -53,6 +53,17 @@ Terms used here:
   by plane 1 of row 0, then the next row starts. Pixel bit `n` comes from
   plane `n` (plane 0 = least significant bit).
 - **packed** - `NPlanes = 1` and multiple pixels share a byte, MSB first.
+
+**The version byte -- history, not geometry.** The second header byte
+stamps the writing program's era: `0` = PC Paintbrush 2.5 (fixed EGA
+palette), `2` = 2.8 with palette information, `3` = 2.8 without palette
+information, `5` = 3.0 (VGA palette; also the version of every 24-bit
+file, and the only version whose 8 bpp files carry the tail palette).
+Two rules: decode the geometry from `BitsPerPixel` and `NPlanes`, never
+from the version byte -- EGA-era files have been re-saved by newer
+programs and carry version 5 with 1/4 bpp geometry. And do not refuse a
+file for its version alone; refuse it for geometry you cannot handle.
+All sample writers in this repository stamp `5`, uniformly.
 
 **The 4-color truth (real 2 bpp) - the hinge of this whole table.**
 The correct PCX form of a 4-color image is `1 bpp x 2 planes`: two
