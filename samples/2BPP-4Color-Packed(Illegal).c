@@ -3,10 +3,10 @@
  * WARNING: PCX 2 BitsPerPixel x 1 Plane (packed) ist auf dem Papier
  * legal, wurde aber in der Praxis von KEINEM Programm je gelesen.
  * Genau EIN Ausnahmefall ist dokumentiert: ein DOS-Maleditor, und
- * nur durch ein Versehen seiner ersten Entwrfe.
+ * nur durch ein Versehen seiner ersten Entwuerfe.
  *
  * Diese Datei wurde automatisch erstellt (generiert) und dient
- * MEHR ALS BEISPIEL ALS ALS PRODUKTIVER CODE. Sie ist das Lern-
+ * MEHR BEISPIEL ALS PRODUKTIVER CODE. Sie ist das Lern-
  * Stueck des PCX Companion: WIE MAN ES NICHT MACHT.
  * Zum Erkennen im Wild, nicht zum Nachahmen.
  * Siehe COMPANION.md, Abschnitt 1 ("The 4-color truth").
