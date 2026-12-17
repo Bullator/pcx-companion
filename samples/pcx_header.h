@@ -39,50 +39,49 @@
 #endif
 
 struct PCX_FILEHEADER               // Must be 128 bytes long!
-{
-    uint8_t  Manufacturer;          // @ 0    Must be 10 = "Zsoft"!
+{  uint8_t  Manufacturer;          // @ 0    Must be 10 = "Zsoft"!
 
-    uint8_t  Version;               // @ 1    0,2,3,4,5 -- history, not geometry:
-                                    //          0 = PC Paintbrush v2.5, fixed EGA palette
-                                    //          2 = v2.8, modifiable EGA palette
-                                    //          3 = v2.8, without palette
-                                    //          4 = PC Paintbrush for Windows
-                                    //          5 = v3.0 / PC Paintbrush Plus /
-                                    //              Plus for Windows / Publisher's
-                                    //              Paintbrush, all 24-bit files
-    uint8_t  Encoding;              // @ 2    0 = uncompressed: nearly unsupported,
-                                    //          no standard! 1 = RLE
+   uint8_t  Version;               // @ 1    0,2,3,4,5 -- history, not geometry:
+                                   //          0 = PC Paintbrush v2.5, fixed EGA palette
+                                   //          2 = v2.8, modifiable EGA palette
+                                   //          3 = v2.8, without palette
+                                   //          4 = PC Paintbrush for Windows
+                                   //          5 = v3.0 / PC Paintbrush Plus /
+                                   //              Plus for Windows / Publisher's
+                                   //              Paintbrush, all 24-bit files
+   uint8_t  Encoding;              // @ 2    0 = uncompressed: nearly unsupported,
+                                   //          no standard! 1 = RLE
 
-    uint8_t  BitsPerPlane;          // @ 3    1,2,4,8. Original name "BitsPerPixel"
-                                    //        -- misleading: it is per PLANE!
+   uint8_t  BitsPerPlane;          // @ 3    1,2,4,8. Original name "BitsPerPixel"
+                                   //        -- misleading: it is per PLANE!
 
-    int16_t  MinX;                  // @ 4    Window, left top corner
-    int16_t  MinY;                  // @ 6
-    int16_t  MaxX;                  // @ 8    Window, right bottom corner
-    int16_t  MaxY;                  // @ 10
-                                    //        In the wild these can go negative:
-                                    //        signed 16-bit, never mask into WORD.
-    int16_t  DPIH;                  // @ 12   Unreliable
-    int16_t  DPIV;                  // @ 14   Unreliable
+   int16_t  MinX;                  // @ 4    Window, left top corner
+   int16_t  MinY;                  // @ 6
+   int16_t  MaxX;                  // @ 8    Window, right bottom corner
+   int16_t  MaxY;                  // @ 10
+                                   //        In the wild these can go negative:
+                                   //        signed 16-bit, never mask into WORD.
+   int16_t  DPIH;                  // @ 12   Unreliable
+   int16_t  DPIV;                  // @ 14   Unreliable
 
-    uint8_t  Pal16[48];             // @ 16   48 = 3 * 16 = RGB data for <= 16
-                                    //        colors. If 8 bpp, the 256-color
-                                    //        palette sits at the END of the file.
-                                    //        Historic "CGA color map": no longer
-                                    //        supported by PCXv5.
+   uint8_t  Pal16[48];             // @ 16   48 = 3 * 16 = RGB data for <= 16
+                                   //        colors. If 8 bpp, the 256-color
+                                   //        palette sits at the END of the file.
+                                   //        Historic "CGA color map": no longer
+                                   //        supported by PCXv5.
 
-    uint8_t  Reserved;              // @ 64   0 = must always be!
+   uint8_t  Reserved;              // @ 64   0 = must always be!
 
-    uint8_t  NumPlanes;             // @ 65   1,2,3,4. Original name "NPlanes".
+   uint8_t  NumPlanes;             // @ 65   1,2,3,4. Original name "NPlanes".
 
-    int16_t  BytesPerLine;          // @ 66   !!! Bytes per scanline for a
-                                    //        SINGLE plane !!! Multiply it by
-                                    //        NumPlanes! Must be even (Spec).
+   int16_t  BytesPerLine;          // @ 66   !!! Bytes per scanline for a
+                                   //        SINGLE plane !!! Multiply it by
+                                   //        NumPlanes! Must be even (Spec).
 
-    int16_t  PaletteInfo;           // @ 68   1 = color or B/W, 2 = grayscale
-    int16_t  ScreenResH;            // @ 70   Unreliable
-    int16_t  ScreenResV;            // @ 72   Unreliable
-    uint8_t  Reserved2[54];         // @ 74   Zero. Fills the header to 128.
+   int16_t  PaletteInfo;           // @ 68   1 = color or B/W, 2 = grayscale
+   int16_t  ScreenResH;            // @ 70   Unreliable
+   int16_t  ScreenResV;            // @ 72   Unreliable
+   uint8_t  Reserved2[54];         // @ 74   Zero. Fills the header to 128.
 };
 
 #ifdef __WATCOMC__
@@ -100,3 +99,4 @@ typedef char PCX_FILEHEADER_SIZE_CHECK[(sizeof(PCX_FILEHEADER) == 128) ? 1 : -1]
 #define PCX_HEADER_SIZE ((int)sizeof(PCX_FILEHEADER))
 
 #endif // PCX_HEADER_H
+

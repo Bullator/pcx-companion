@@ -35,16 +35,17 @@
  *
  * Returns: new[] buffer (release with delete[]), NULL on failure.
  */
-uint8_t *pcx_write_4bpp_packed(const uint8_t *pixels, int width, int height,
-                        const uint8_t palette[12], int *outSize);
+uint8_t *pcx_write_4bpp_packed
+(   const uint8_t *pixels, int width, int height
+   ,const uint8_t palette[12], int *outSize);
 
 /* Reads a 4-bit PCX file back into the linear pixel array.
  * pixels   : buffer with room for width*height bytes.
  * palette  : receives 12 bytes RGB (first 4 palette entries).
  * Returns: 0 on success, -1 on format/structure errors.
  */
-int pcx_read_4bpp_packed(const uint8_t *file, int fileSize,
-                  uint8_t *pixels, int width, int height,
-                  uint8_t palette[12]);
+int pcx_read_4bpp_packed
+(   const uint8_t *file, int fileSize, uint8_t *pixels, int width
+   ,int height, uint8_t palette[12]);
 
 #endif

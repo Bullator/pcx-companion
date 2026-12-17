@@ -35,16 +35,17 @@
  *
  * Returns: new[] buffer (release with delete[]), NULL on failure.
  */
-uint8_t *pcx_write_8bpp_packed(const uint8_t *pixels, int width, int height,
-                        const uint8_t palette[768], int *outSize);
+uint8_t *pcx_write_8bpp_packed
+(   const uint8_t *pixels, int width, int height
+   ,const uint8_t palette[768], int *outSize);
 
 /* Reads an 8-bit PCX file back into the linear pixel array.
  * pixels   : buffer with room for width*height bytes (values 0..255).
  * palette  : receives 768 bytes RGB (256 entries).
  * Returns: 0 on success, -1 on format/structure errors.
  */
-int pcx_read_8bpp_packed(const uint8_t *file, int fileSize,
-                  uint8_t *pixels, int width, int height,
-                  uint8_t palette[768]);
+int pcx_read_8bpp_packed
+(   const uint8_t *file, int fileSize, uint8_t *pixels, int width
+   ,int height, uint8_t palette[768]);
 
 #endif

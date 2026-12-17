@@ -37,7 +37,8 @@ int rle_line(const uint8_t *src, int n, uint8_t *dst);
 
 /* Decodes exactly one scanline of RLE into dst (bytesPerLine bytes).
  * Returns 0 on success, -1 on truncated or oversized input. */
-int rle_read_line(const uint8_t *src, int srcSize, int *pos,
-                  uint8_t *dst, int bytesPerLine);
+int rle_read_line
+(   const uint8_t *src, int srcSize, int *pos, uint8_t *dst
+   ,int bytesPerLine);
 
 #endif
