@@ -264,6 +264,19 @@ version 5 but lack the palette entirely.
 4. Version byte: 5 for 8 bpp with tail palette; 2 for EGA-era files.
 5. Write the tail palette only for 8 bpp; `0x0C` marker + 768 bytes.
 
+**House convention of the sample writers.** The samples in `samples/`
+are plain C++, written against the oldest compilers we respect
+(Borland C++ 3.1, Open Watcom 1.9): `new[]`/`delete[]` only, no
+exceptions, and NULL + early return as the failure contract -- on
+a 1993 compiler plain `new` returns NULL; a modern one throws
+`std::bad_alloc`, and adapting it with `new (std::nothrow)` is the
+reader's one-line exercise. This code is metacode and reference
+material, not a porting project: it is released as it is, rather
+than rewritten for every modern compiler or operating system. A C
+purist reading this today has decades of experience and can swap
+`new[]`/`delete[]` for `malloc`/`free` -- and adjust the comments --
+without help.
+
 ---
 
 ## 8. Further reading
