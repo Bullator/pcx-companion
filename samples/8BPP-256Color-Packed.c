@@ -1,4 +1,4 @@
-#include "pcx8bpp.h"
+#include "8BPP-256Color-Packed.h"
 
 #include <stdlib.h>
 #include <string.h>

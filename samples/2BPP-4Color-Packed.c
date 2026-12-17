@@ -1,4 +1,4 @@
-#include "pcx2bpp.h"
+#include "2BPP-4Color-Packed.h"
 
 #include <stdlib.h>
 #include <string.h>

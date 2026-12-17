@@ -35,14 +35,14 @@ life and lists the PCX factorizations behind each:
 
 | BitsPerPixel (real) | Colors | PCX BitsPerPixel | PCX NPlanes | Layout in the wild | Prevalence | Version byte (wild / our writer) | Sample writer |
 |---|---|---|---|---|---|---|---|
-| 1 | 2 | 1 | 1 | packed, monochrome | **the** standard 1-bit form | 0, 2 or 3 / 5 | `samples/pcx1bpp.c` |
-| 2 | 4 | 1 | 2 | planar, two bit-planes | **the** correct 4-color form | 2 (EGA era) / 5 | `samples/pcx1bp2p.c` |
-| 2 | 4 | 2 | 1 | packed, four 2-bit px/byte | **nonsense - see below** | none in the wild / 5 | `samples/pcx2bpp.c` |
+| 1 | 2 | 1 | 1 | packed, monochrome | **the** standard 1-bit form | 0, 2 or 3 / 5 | `samples/1BPP-2Color-Packed.c` |
+| 2 | 4 | 1 | 2 | planar, two bit-planes | **the** correct 4-color form | 2 (EGA era) / 5 | `samples/2BPP-4Color-Planar2.c` |
+| 2 | 4 | 2 | 1 | packed, four 2-bit px/byte | **nonsense - see below** | none in the wild / 5 | `samples/2BPP-4Color-Packed.c` |
 | 3 | 8 | 1 | 3 | planar, EGA R,G,B | rare | 2 (EGA era) / - | - |
-| 4 | 16 | 1 | 4 | planar, EGA IRGB | **the** standard 16-color form | 0, 2 (EGA era) / 5 | `samples/pcx1bp4p.c` |
-| 4 | 16 | 4 | 1 | packed, two 4-bit px/byte | uncommon - widely tolerated by decoders | 2 (EGA era) / 5 | `samples/pcx4bpp.c` |
+| 4 | 16 | 1 | 4 | planar, EGA IRGB | **the** standard 16-color form | 0, 2 (EGA era) / 5 | `samples/4BPP-16Color-Planar4.c` |
+| 4 | 16 | 4 | 1 | packed, two 4-bit px/byte | uncommon - widely tolerated by decoders | 2 (EGA era) / 5 | `samples/4BPP-16Color-Packed.c` |
 | 4 | 16 | 2 | 2 | planar | virtually nonexistent | none / - | - |
-| 8 | 256 | 8 | 1 | packed | **the** standard 256-color form | 5 / 5 | `samples/pcx8bpp.c` |
+| 8 | 256 | 8 | 1 | packed | **the** standard 256-color form | 5 / 5 | `samples/8BPP-256Color-Packed.c` |
 | 16 | 65536 | 4 | 4 | planar | **illegal** - never provided by the spec | none / - | - |
 | 24 | 16.7M | 8 | 3 | planar RGB | the standard "24-bit" form | 5 / - | - |
 
@@ -68,8 +68,8 @@ All sample writers in this repository (see `samples/`) stamp `5`, uniformly.
 **The 4-color truth (real 2 bpp) - the hinge of this whole table.**
 The correct PCX form of a 4-color image is `1 bpp x 2 planes`: two
 bit-planes per scanline, MSB first, plane 0 = the low bit
-(`samples/pcx1bp2p.c`). The *packed* form, `2 bpp x 1 plane` - four 2-bit
-pixels sharing one byte (`samples/pcx2bpp.c`) - is legal on paper and read by
+(`samples/2BPP-4Color-Planar2.c`). The *packed* form, `2 bpp x 1 plane` - four 2-bit
+pixels sharing one byte (`samples/2BPP-4Color-Packed.c`) - is legal on paper and read by
 nothing. In the history of the format, exactly one program has ever
 opened such a file: a DOS paint editor, and only by accident of its
 first drafts. It stays in the table so you recognize it in the wild,

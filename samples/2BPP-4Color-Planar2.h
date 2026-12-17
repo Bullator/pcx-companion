@@ -1,5 +1,5 @@
-#ifndef PCX1BP2P_H
-#define PCX1BP2P_H
+#ifndef PCX_2BPP_4COLOR_PLANAR2_H
+#define PCX_2BPP_4COLOR_PLANAR2_H
 
 #include <stdint.h>
 
