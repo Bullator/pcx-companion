@@ -21,43 +21,54 @@ not against folklore.
 
 The header carries two fields that together define the pixel layout:
 
-- `BitsPerPixel` — bits per pixel *per plane* (1, 2, 4 or 8)
-- `NPlanes` — number of planes (1, 2, 3, 4)
+- `BitsPerPixel` - bits per pixel *per plane* (1, 2, 4 or 8)
+- `NPlanes` - number of planes (1, 2, 3, 4)
 
-The product `BitsPerPixel * NPlanes` determines the color depth, but the
-*factorization* determines the byte layout. Two files with the same color
-depth can be laid out completely differently:
+**Read them in the right order.** These two fields are not what a human
+sees. They are the PCX format's *factorization* of what a human sees.
+The truth of an image is its real bits per pixel and its color count;
+`BitsPerPixel` and `NPlanes` are only the two numbers the format
+multiplies to arrive there. The *factorization* decides the byte
+layout: two files with the same color depth can be laid out completely
+differently. So the matrix below starts with the real bits per pixel of
+life and lists the PCX factorizations behind each:
 
-| BitsPerPixel | NPlanes | Colors | Layout in the wild | Prevalence |
-|---|---|---|---|---|
-| 1 | 1 | 2 | packed, monochrome | common |
-| 1 | 2 | 4 | planar, CGA-style | rare |
-| 1 | 3 | 8 | planar, EGA R,G,B | rare |
-| 1 | 4 | 16 | planar, EGA IRGB | **the** standard 16-color form |
-| 2 | 1 | 4 | packed, CGA-style | very rare |
-| 2 | 2 | 16 | planar | virtually nonexistent |
-| 4 | 1 | 16 | packed | rare — many tools cannot read it |
-| 4 | 4 | 4096 | planar | rare |
-| 8 | 1 | 256 | packed | **the** standard 256-color form |
-| 8 | 3 | 16.7M | planar RGB | the standard "24-bit" form |
+| BitsPerPixel (real) | Colors | PCX BitsPerPixel | PCX NPlanes | Layout in the wild | Prevalence | Sample writer |
+|---|---|---|---|---|---|---|
+| 1 | 2 | 1 | 1 | packed, monochrome | **the** standard 1-bit form | `pcx1bpp.c` |
+| 2 | 4 | 1 | 2 | planar, two bit-planes | **the** correct 4-color form | `pcx1bp2p.c` |
+| 2 | 4 | 2 | 1 | packed, four 2-bit px/byte | **nonsense - see below** | `pcx2bpp.c` |
+| 3 | 8 | 1 | 3 | planar, EGA R,G,B | rare | - |
+| 4 | 16 | 1 | 4 | planar, EGA IRGB | **the** standard 16-color form | `pcx1bp4p.c` |
+| 4 | 16 | 4 | 1 | packed, two 4-bit px/byte | rare - many tools cannot read it | `pcx4bpp.c` |
+| 4 | 16 | 2 | 2 | planar | virtually nonexistent | - |
+| 8 | 256 | 8 | 1 | packed | **the** standard 256-color form | `pcx8bpp.c` |
+| 16 | 65536 | 4 | 4 | planar | extinct in the wild | - |
+| 24 | 16.7M | 8 | 3 | planar RGB | the standard "24-bit" form | - |
 
 Terms used here:
 
-- **planar ("row-planar")** — each scanline is stored as `NPlanes`
+- **planar ("row-planar")** - each scanline is stored as `NPlanes`
   consecutive blocks of `BytesPerLine` bytes; plane 0 of row 0 is followed
   by plane 1 of row 0, then the next row starts. Pixel bit `n` comes from
   plane `n` (plane 0 = least significant bit).
-- **packed** — `NPlanes = 1` and multiple pixels share a byte, MSB first.
+- **packed** - `NPlanes = 1` and multiple pixels share a byte, MSB first.
 
-**Trap 1: the "2 bpp" files.** Wikipedia's table of common PCX formats
-does not list 2 bpp at all. Files with `BitsPerPixel = 2` are legal per
-the spec, were written by PC Paintbrush for CGA, and are rejected or
-corrupted by a surprising number of modern tools. If your decoder handles
-`bits * planes` generically (see section 3), they cost you nothing extra.
+**The 4-color truth (real 2 bpp) - the hinge of this whole table.**
+The correct PCX form of a 4-color image is `1 bpp x 2 planes`: two
+bit-planes per scanline, MSB first, plane 0 = the low bit
+(`pcx1bp2p.c`). The *packed* form, `2 bpp x 1 plane` - four 2-bit
+pixels sharing one byte (`pcx2bpp.c`) - is legal on paper and read by
+nothing. In the history of the format, exactly one program has ever
+opened such a file: a DOS paint editor, and only by accident of its
+first drafts. It stays in the table so you recognize it in the wild,
+not so you write it. A decoder that branches on `BitsPerPixel` and
+`NPlanes` generically (section 3) pays nothing to keep it; a decoder
+that enumerates geometries may honestly refuse it.
 
 **Trap 2: 4 bpp packed.** A 16-color file as `4 bpp x 1 plane` is legal
 and used by some writers, but decoders written against "the" 16-color
-form (1 bpp x 4 planes) will misread it completely — same colors, four
+form (1 bpp x 4 planes) will misread it completely - same colors, four
 times the reported pixel width. Never branch your decoder on color count;
 branch on `BitsPerPixel` and `NPlanes`.
 
