@@ -40,10 +40,10 @@ life and lists the PCX factorizations behind each:
 | 2 | 4 | 2 | 1 | packed, four 2-bit px/byte | **nonsense - see below** | `pcx2bpp.c` |
 | 3 | 8 | 1 | 3 | planar, EGA R,G,B | rare | - |
 | 4 | 16 | 1 | 4 | planar, EGA IRGB | **the** standard 16-color form | `pcx1bp4p.c` |
-| 4 | 16 | 4 | 1 | packed, two 4-bit px/byte | rare - many tools cannot read it | `pcx4bpp.c` |
+| 4 | 16 | 4 | 1 | packed, two 4-bit px/byte | uncommon - widely tolerated by decoders | `pcx4bpp.c` |
 | 4 | 16 | 2 | 2 | planar | virtually nonexistent | - |
 | 8 | 256 | 8 | 1 | packed | **the** standard 256-color form | `pcx8bpp.c` |
-| 16 | 65536 | 4 | 4 | planar | extinct in the wild | - |
+| 16 | 65536 | 4 | 4 | planar | **illegal** - never provided by the spec | - |
 | 24 | 16.7M | 8 | 3 | planar RGB | the standard "24-bit" form | - |
 
 Terms used here:
@@ -67,8 +67,9 @@ not so you write it. A decoder that branches on `BitsPerPixel` and
 that enumerates geometries may honestly refuse it.
 
 **Trap 2: 4 bpp packed.** A 16-color file as `4 bpp x 1 plane` is legal
-and used by some writers, but decoders written against "the" 16-color
-form (1 bpp x 4 planes) will misread it completely - same colors, four
+and written by some writers; in practice it is widely tolerated -- most
+decoders open it. But decoders written against "the" 16-color form
+(1 bpp x 4 planes) will misread it completely - same colors, four
 times the reported pixel width. Never branch your decoder on color count;
 branch on `BitsPerPixel` and `NPlanes`.
 
