@@ -19,8 +19,8 @@ static uint16_t get16(const uint8_t *p)
     return (uint16_t)(p[0] | ((uint16_t)p[1] << 8));
 }
 
-/* 8 Bit pro Pixel: ein Pixel = ein Byte, es gibt nichts zu packen.
- * Die Kopie existiert nur fuer die einheitliche rle_line-Schnittstelle. */
+/* 8 bits per pixel: one pixel = one byte, nothing to pack.
+ * The copy exists only for the uniform rle_line interface. */
 static void pack_line_8bpp(const uint8_t *row, int width, uint8_t *packed,
                            int count)
 {
@@ -28,8 +28,8 @@ static void pack_line_8bpp(const uint8_t *row, int width, uint8_t *packed,
     memset(packed + width, 0, (size_t)(count - width)); /* Padding = 0 */
 }
 
-/* Kodiert genau eine Scanline als RLE. Runs bleiben immer innerhalb
- * der Zeile und sind auf maximal 63 Bytes begrenzt. */
+/* Encodes exactly one scanline as RLE. Runs always stay inside
+ * the line and are limited to 63 bytes at most. */
 static int rle_line(const uint8_t *src, int n, uint8_t *dst)
 {
     int i = 0, o = 0;
@@ -51,9 +51,9 @@ static int rle_line(const uint8_t *src, int n, uint8_t *dst)
 
 static int bytes_per_line(int width)
 {
-    int bpl = width;      /* 8 Bit = 1 Byte pro Pixel */
+    int bpl = width;      /* 8 bits = 1 byte per pixel */
     if (bpl & 1)
-        bpl++;            /* Spec: BytesPerLine MUSS gerade sein */
+        bpl++;            /* Spec: BytesPerLine MUST be even */
     return bpl;
 }
 
@@ -75,20 +75,20 @@ uint8_t *pcx_write_8bpp(const uint8_t *pixels, int width, int height,
         return NULL;
 
     uint8_t *h = out;
-    h[0] = 0x0A;                              /* PCX-Magic */
-    h[1] = 5;                                 /* Version 5 (256-Farb-Palette) */
-    h[2] = 1;                                 /* RLE-Kodierung */
-    h[3] = 8;                                 /* 8 Bit pro Pixel und Ebene */
+    h[0] = 0x0A;                              /* PCX magic */
+    h[1] = 5;                                 /* Version 5 (256-color palette) */
+    h[2] = 1;                                 /* RLE encoding */
+    h[3] = 8;                                 /* 8 bits per pixel per plane */
     put16(h + 4, 0);                          /* Xmin */
     put16(h + 6, 0);                          /* Ymin */
     put16(h + 8, (uint16_t)(width - 1));      /* Xmax */
     put16(h + 10, (uint16_t)(height - 1));    /* Ymax */
-    put16(h + 12, 72);                        /* Horizontale Aufloesung */
-    put16(h + 14, 72);                        /* Vertikale Aufloesung */
-    memcpy(h + 16, palette, 48);              /* 16 EGA-Slots (Konvention) */
+    put16(h + 12, 72);                        /* Horizontal resolution */
+    put16(h + 14, 72);                        /* Vertical resolution */
+    memcpy(h + 16, palette, 48);              /* 16 EGA slots (convention) */
     h[65] = PLANES;                           /* NPlanes = 1 */
-    put16(h + 66, (uint16_t)bpl);             /* BytesPerLine inkl. Padding */
-    put16(h + 68, 1);                         /* PaletteInfo = farbig */
+    put16(h + 66, (uint16_t)bpl);             /* BytesPerLine incl. padding */
+    put16(h + 68, 1);                         /* PaletteInfo = color */
 
     uint8_t *packed = (uint8_t *)malloc((size_t)bpl);
     uint8_t *line = (uint8_t *)malloc(2u * (size_t)bpl + 2u);
@@ -111,8 +111,8 @@ uint8_t *pcx_write_8bpp(const uint8_t *pixels, int width, int height,
     free(packed);
     free(line);
 
-    /* 256-Farb-Palette ans Dateiende: Marker 0x0C + 768 Bytes.
-     * ROH 8-Bit, keine Skalierung -- Speichern rundet nicht. */
+    /* 256-color palette at end of file: marker 0x0C + 768 bytes.
+     * RAW 8-bit, no scaling -- saving never rounds. */
     *p++ = PAL256_MARKER;
     memcpy(p, palette, PAL256_BYTES);
     p += PAL256_BYTES;
@@ -159,8 +159,8 @@ int pcx_read_8bpp(const uint8_t *file, int fileSize,
         bpl < width || bpl & 1)
         return -1;
 
-    /* 256-Farb-Palette: letzte 769 Bytes der Datei (Marker + 768).
-     * Vorherige Versionen ohne Palette haben wir nicht zu lesen. */
+    /* 256-color palette: last 769 bytes of the file (marker + 768).
+     * Earlier versions without a palette are not ours to read. */
     if (fileSize < PCX_HEADER_SIZE + 1 + PAL256_BYTES ||
         file[fileSize - 1 - PAL256_BYTES] != PAL256_MARKER)
         return -1;

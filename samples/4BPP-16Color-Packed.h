@@ -4,25 +4,25 @@
 #include <stdint.h>
 
 /*
- * Standard-kompatibler 16-Farb-PCX (BitsPerPixel = 4, NPlanes = 1).
- * Nimmt dasselbe Pixel-Array an wie die 2-Bit-Variante und schreibt
- * ein PCX, das auch verbreitete Grafikprogramme (IrfanView usw.)
- * oeffnen koennen. Die Farbwerte 0..3 bleiben Paletten-Indizes;
- * die Palette belegt die ersten 4 Eintraege des 48-Byte-Felds.
+ * Standard-compatible 16-color PCX (BitsPerPixel = 4, NPlanes = 1).
+ * Takes the same pixel array as the 2-bit variant and writes a PCX
+ * that widespread graphics programs (IrfanView etc.) can open too.
+ * The color values 0..3 remain palette indices; the palette occupies
+ * the first 4 entries of the 48-byte field.
  *
- * pixels  : width*height Bytes, zeilenweise von oben links, Werte 0..3.
- * palette : 4 Farbeneintraege a 3 Bytes R,G,B (12 Bytes).
- * outSize : Groesse des zurueckgegebenen Buffers in Bytes.
+ * pixels  : width*height bytes, row by row from top left, values 0..3.
+ * palette : 4 color entries of 3 bytes R,G,B (12 bytes).
+ * outSize : size of the returned buffer in bytes.
  *
- * Rueckgabe: malloc-Puffer (frei mit free()), NULL bei Fehler.
+ * Returns: malloc buffer (free with free()), NULL on error.
  */
 uint8_t *pcx_write_4bpp(const uint8_t *pixels, int width, int height,
                         const uint8_t palette[12], int *outSize);
 
-/* Liest eine 4-Bit-PCX-Datei zurueck in das lineare Pixel-Array.
- * pixels   : Puffer mit Platz fuer width*height Bytes.
- * palette  : Empfaengt 12 Bytes RGB (erste 4 Palette-Eintraege).
- * Rueckgabe: 0 bei Erfolg, -1 bei Format-/Stukturfehlern.
+/* Reads a 4-bit PCX file back into the linear pixel array.
+ * pixels   : buffer with room for width*height bytes.
+ * palette  : receives 12 bytes RGB (first 4 palette entries).
+ * Returns: 0 on success, -1 on format/structure errors.
  */
 int pcx_read_4bpp(const uint8_t *file, int fileSize,
                   uint8_t *pixels, int width, int height,

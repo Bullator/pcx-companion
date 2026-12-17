@@ -24,7 +24,7 @@ static void pack_line_4bpp(const uint8_t *row, int width,
         packed[x >> 1] |= (uint8_t)((row[x] & 0x0F) << (4 - 4 * (x & 1)));
 }
 
-/* Eine Scanline als RLE kodieren (Runs <= 63, Zeilenende beachten). */
+/* Encode one scanline as RLE (runs <= 63, respect end of line). */
 static int rle_line(const uint8_t *src, int n, uint8_t *dst)
 {
     int i = 0, o = 0;
@@ -66,14 +66,14 @@ uint8_t *pcx_write_4bpp(const uint8_t *pixels, int width, int height,
     h[0] = 0x0A;
     h[1] = 5;
     h[2] = 1;
-    h[3] = 4;                                 /* 4 Bit pro Pixel */
+    h[3] = 4;                                 /* 4 bits per pixel */
     put16(h + 4, 0);
     put16(h + 6, 0);
     put16(h + 8, (uint16_t)(width - 1));
     put16(h + 10, (uint16_t)(height - 1));
     put16(h + 12, 72);
     put16(h + 14, 72);
-    memcpy(h + 16, palette, 12);              /* Eintraege 0..3 im 48-Byte-Feld */
+    memcpy(h + 16, palette, 12);              /* Entries 0..3 in the 48-byte field */
     h[65] = 1;                                /* NPlanes = 1 */
     put16(h + 66, (uint16_t)bytesPerLine);
     put16(h + 68, 1);

@@ -1,19 +1,19 @@
-/* 2BPP-4Color-Packed(Illegal).c -- NEGATIV-Beispiel!
+/* 2BPP-4Color-Packed=Illegal.c -- NEGATIVE example!
  *
- * WARNING: PCX 2 BitsPerPixel x 1 Plane (packed) ist auf dem Papier
- * legal, wurde aber in der Praxis von KEINEM Programm je gelesen.
- * Genau EIN Ausnahmefall ist dokumentiert: ein DOS-Maleditor, und
- * nur durch ein Versehen seiner ersten Entwuerfe.
+ * WARNING: PCX 2 BitsPerPixel x 1 Plane (packed) is legal on paper,
+ * but in practice NO program ever read it.
+ * Exactly ONE exception is documented: a DOS paint editor, and only
+ * through an accident of its first drafts.
  *
- * Diese Datei wurde automatisch erstellt (generiert) und dient
- * MEHR BEISPIEL ALS PRODUKTIVER CODE. Sie ist das Lern-
- * Stueck des PCX Companion: WIE MAN ES NICHT MACHT.
- * Zum Erkennen im Wild, nicht zum Nachahmen.
- * Siehe COMPANION.md, Abschnitt 1 ("The 4-color truth").
- * Die RICHTIGE 2-bpp-Form (real 4 Farben): 2BPP-4Color-Planar2.c
+ * This file was created automatically (generated) and is
+ * MORE EXAMPLE THAN PRODUCTIVE CODE. It is the learning piece
+ * of the PCX Companion: HOW NOT TO DO IT.
+ * For recognizing it in the wild, not for imitation.
+ * See COMPANION.md, section 1 ("The 4-color truth").
+ * The CORRECT 2-bpp form (real 4 colors): 2BPP-4Color-Planar2.c
  */
 
-#include "2BPP-4Color-Packed(Illegal).h"
+#include "2BPP-4Color-Packed=Illegal.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -39,8 +39,8 @@ static void pack_line_2bpp(const uint8_t *row, int width,
         packed[x >> 2] |= (uint8_t)((row[x] & 3) << (6 - 2 * (x & 3)));
 }
 
-/* Kodiert genau eine Scanline als RLE. Runs bleiben immer innerhalb
- * der Zeile und sind auf maximal 63 Bytes begrenzt. */
+/* Encodes exactly one scanline as RLE. Runs always stay inside
+ * the line and are limited to 63 bytes at most. */
 static int rle_line(const uint8_t *src, int n, uint8_t *dst)
 {
     int i = 0, o = 0;
@@ -79,20 +79,20 @@ uint8_t *pcx_write_2bpp(const uint8_t *pixels, int width, int height,
         return NULL;
 
     uint8_t *h = out;
-    h[0] = 0x0A;                              /* PCX-Magic */
+    h[0] = 0x0A;                              /* PCX magic */
     h[1] = 5;                                 /* Version 5 */
-    h[2] = 1;                                 /* RLE-Kodierung */
-    h[3] = 2;                                 /* 2 Bit pro Pixel */
+    h[2] = 1;                                 /* RLE encoding */
+    h[3] = 2;                                 /* 2 bits per pixel */
     put16(h + 4, 0);                          /* Xmin */
     put16(h + 6, 0);                          /* Ymin */
     put16(h + 8, (uint16_t)(width - 1));      /* Xmax */
     put16(h + 10, (uint16_t)(height - 1));    /* Ymax */
-    put16(h + 12, 72);                        /* Horizontale Aufloesung */
-    put16(h + 14, 72);                        /* Vertikale Aufloesung */
-    memcpy(h + 16, palette, 12);              /* 4 Farben -> 48-Byte-Palette */
+    put16(h + 12, 72);                        /* Horizontal resolution */
+    put16(h + 14, 72);                        /* Vertical resolution */
+    memcpy(h + 16, palette, 12);              /* 4 colors -> 48-byte palette */
     h[65] = 1;                                /* NPlanes = 1 */
-    put16(h + 66, (uint16_t)bytesPerLine);    /* BytesPerLine inkl. Padding */
-    put16(h + 68, 1);                         /* PaletteInfo = farbig */
+    put16(h + 66, (uint16_t)bytesPerLine);    /* BytesPerLine incl. padding */
+    put16(h + 68, 1);                         /* PaletteInfo = color */
 
     uint8_t *packed = (uint8_t *)malloc((size_t)bytesPerLine);
     uint8_t *line = (uint8_t *)malloc(2u * (size_t)bytesPerLine + 2u);

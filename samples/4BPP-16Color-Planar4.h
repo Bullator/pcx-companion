@@ -4,28 +4,28 @@
 #include <stdint.h>
 
 /*
- * PCX mit 4 Ebenen a 1 Bit (BitsPerPixel = 1, NPlanes = 4) = 16 Farben.
- * Der EGA-Stil, den PC Paintbrush/grafische Werkzeuge der Aera
- * (z. B. Graphic Workshop) als "16-Farb-PCX" schrieben.
+ * PCX with 4 planes of 1 bit (BitsPerPixel = 1, NPlanes = 4) = 16 colors.
+ * The EGA style that PC Paintbrush/graphics tools of the era
+ * (e.g. Graphic Workshop) wrote as "16-color PCX".
  *
- * Eine Ebene traegt das jeweilige Bit des Farbindex:
- * Ebene 0 = Bit 0, Ebene 1 = Bit 1, Ebene 2 = Bit 2, Ebene 3 = Bit 3.
- * Die Ebenen folgen in der Scanline hintereinander; RLE bricht nur am
- * Zeilenende, nicht zwischen den Ebenen (wie die Spec es verlangt).
+ * One plane carries the respective bit of the color index:
+ * plane 0 = bit 0, plane 1 = bit 1, plane 2 = bit 2, plane 3 = bit 3.
+ * The planes follow one another in the scanline; RLE breaks only at
+ * the end of the line, not between planes (as the spec demands).
  *
- * pixels  : width*height Bytes, zeilenweise von oben links, Werte 0..15.
- * palette : 16 Farbeneintraege a RGB (48 Bytes).
- * outSize : Groesse des zurueckgegebenen Buffers in Bytes.
+ * pixels  : width*height bytes, row by row from top left, values 0..15.
+ * palette : 16 color entries of RGB (48 bytes).
+ * outSize : size of the returned buffer in bytes.
  *
- * Rueckgabe: malloc-Puffer (frei mit free()), NULL bei Fehler.
+ * Returns: malloc buffer (free with free()), NULL on error.
  */
 uint8_t *pcx_write_1bp4p(const uint8_t *pixels, int width, int height,
                          const uint8_t palette[48], int *outSize);
 
-/* Liest eine 1-Bit/4-Ebenen-PCX-Datei zurueck in das lineare Pixel-Array.
- * pixels   : Puffer mit Platz fuer width*height Bytes (Werte 0..15).
- * palette  : Empfaengt 48 Bytes RGB (16 Palette-Eintraege).
- * Rueckgabe: 0 bei Erfolg, -1 bei Format-/Strukturfehlern.
+/* Reads a 1-bit/4-plane PCX file back into the linear pixel array.
+ * pixels   : buffer with room for width*height bytes (values 0..15).
+ * palette  : receives 48 bytes RGB (16 palette entries).
+ * Returns: 0 on success, -1 on format/structure errors.
  */
 int pcx_read_1bp4p(const uint8_t *file, int fileSize,
                    uint8_t *pixels, int width, int height,

@@ -4,25 +4,25 @@
 #include <stdint.h>
 
 /*
- * PCX mit 2 Ebenen a 1 Bit (BitsPerPixel = 1, NPlanes = 2) = 4 Farben.
- * Klassischer Planar-Stil, wie in den alten (CGA-era) PCX-Dateien.
- * Nimmt dasselbe Pixel-Array an wie die 2-Bit-Variante.
- * Eine Ebene traegt das untere Bit (0), die zweite das obere Bit (1)
- * jedes Farbindex; Ebene 0 kommt zuerst in der Scanline.
+ * PCX with 2 planes of 1 bit (BitsPerPixel = 1, NPlanes = 2) = 4 colors.
+ * Classic planar style, as in the old (CGA era) PCX files.
+ * Takes the same pixel array as the 2-bit variant.
+ * One plane carries the low bit (0), the second the high bit (1)
+ * of every color index; plane 0 comes first in the scanline.
  *
- * pixels  : width*height Bytes, zeilenweise von oben links, Werte 0..3.
- * palette : 4 Farbeneintraege a RGB (12 Bytes), Eintraege 4-15 bleiben 0.
- * outSize : Groesse des zurueckgegebenen Buffers in Bytes.
+ * pixels  : width*height bytes, row by row from top left, values 0..3.
+ * palette : 4 color entries of RGB (12 bytes), entries 4-15 stay 0.
+ * outSize : size of the returned buffer in bytes.
  *
- * Rueckgabe: malloc-Puffer (frei mit free()), NULL bei Fehler.
+ * Returns: malloc buffer (free with free()), NULL on error.
  */
 uint8_t *pcx_write_1bp2p(const uint8_t *pixels, int width, int height,
                          const uint8_t palette[12], int *outSize);
 
-/* Liest eine 1-Bit/2-Ebenen-PCX-Datei zurueck in das lineare Pixel-Array.
- * pixels   : Puffer mit Platz fuer width*height Bytes (Werte 0..3).
- * palette  : Empfaengt 12 Bytes RGB (erste 4 Palette-Eintraege).
- * Rueckgabe: 0 bei Erfolg, -1 bei Format-/Strukturfehlern.
+/* Reads a 1-bit/2-plane PCX file back into the linear pixel array.
+ * pixels   : buffer with room for width*height bytes (values 0..3).
+ * palette  : receives 12 bytes RGB (first 4 palette entries).
+ * Returns: 0 on success, -1 on format/structure errors.
  */
 int pcx_read_1bp2p(const uint8_t *file, int fileSize,
                    uint8_t *pixels, int width, int height,

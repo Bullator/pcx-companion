@@ -17,7 +17,7 @@ static uint16_t get16(const uint8_t *p)
     return (uint16_t)(p[0] | ((uint16_t)p[1] << 8));
 }
 
-/* Packt eine 1-Bit-Ebene MSB zuerst: Pixel 0 -> Bit 7. */
+/* Packs one 1-bit plane MSB first: pixel 0 -> bit 7. */
 static void pack_plane(const uint8_t *row, int width, uint8_t *plane,
                        int count, int bitIndex)
 {
@@ -49,7 +49,7 @@ static int bytes_per_line(int width)
 {
     int bpl = (width + 7) / 8;
     if (bpl & 1)
-        bpl++;                /* Spec: BytesPerLine MUSS gerade sein */
+        bpl++;                /* Spec: BytesPerLine MUST be even */
     return bpl;
 }
 
@@ -74,14 +74,14 @@ uint8_t *pcx_write_1bp2p(const uint8_t *pixels, int width, int height,
     h[0] = 0x0A;
     h[1] = 5;
     h[2] = 1;
-    h[3] = 1;                                 /* 1 Bit pro Pixel und Ebene */
+    h[3] = 1;                                 /* 1 bit per pixel per plane */
     put16(h + 4, 0);
     put16(h + 6, 0);
     put16(h + 8, (uint16_t)(width - 1));
     put16(h + 10, (uint16_t)(height - 1));
     put16(h + 12, 72);
     put16(h + 14, 72);
-    memcpy(h + 16, palette, 12);              /* Farben 0-3; 4-15 bleiben 0 */
+    memcpy(h + 16, palette, 12);              /* Colors 0-3; 4-15 stay 0 */
     h[65] = PLANES;
     put16(h + 66, (uint16_t)bpl);
     put16(h + 68, 1);
