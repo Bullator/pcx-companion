@@ -279,7 +279,55 @@ without help.
 
 ---
 
-## 8. Further reading
+## 8. 2 bpp packing and encoder traps
+
+For 2 bpp packed, four pixels share one byte, MSB first:
+
+```c
+byte[x >> 2] |= (pixel[x] & 3) << (6 - 2 * (x & 3));
+```
+
+`Xmax` and `Ymax` are coordinates, so `W = Xmax - Xmin + 1` and
+`H = Ymax - Ymin + 1`. The most common encoder errors are runs over
+63 bytes, runs across scanlines, missing `0xC1` escapes for data bytes
+`>= 0xC0`, and computing `BytesPerLine` instead of trusting the header.
+
+## 9. Terminology through time
+
+"common" is epoch-dependent; always name bits and planes:
+
+- 1995 Graphic Workshop: 1 bpp x 4 planes was the usual 16-color form.
+- Current tools such as IrfanView: 4 bpp x 1 plane packed is common.
+- 2 bpp x 1 plane packed is legal on paper but practically orphaned;
+  ZSoft dropped CGA support for PC Paintbrush IV/IV Plus.
+
+Do not branch on the word "common"; branch on `BitsPerPixel` and `NPlanes`.
+
+## 10. VGA DAC: 6-bit vs 8-bit
+
+The VGA DAC has 6 bits (0..63). DOS code often truncates with `>> 2`
+when loading and replicates the high bits when saving:
+
+```c
+uint8_t dac6_to_8(uint8_t v) { return (uint8_t)((v >> 4) | (v << 2)); }
+uint8_t dac8_to_6(uint8_t x) { return (uint8_t)(x >> 2); }
+```
+
+Guarantees: 6 -> 8 -> 6 is identical for all 64 values; 8 -> 6 -> 8 is
+identical for DAC-produced values. The mapping is strictly monotonic and
+injective: 63 -> 255 and 0 -> 0. Never round on load; `(x + 2) >> 2`
+breaks the guarantee in 32 of 64 cases. Truncation can collapse colors,
+and non-DAC 8-bit values lose their low two bits once.
+
+## 11. Header layout and invariants
+
+The 128-byte header layout is fixed: magic `0x0A` at 0, version at 1,
+encoding at 2, `BitsPerPixel` at 3, window at 4..11, 16-color palette at
+16..63, `NPlanes` at 65, `BytesPerLine` at 66..67, and `PaletteInfo` at
+68..69. Build-time checks can assert these constants; decoders must still
+treat every field as hostile.
+
+## 12. Further reading
 
 - ZSoft Technical Reference Manual (widely mirrored; search the title).
 - The PCX article on Wikipedia for the "common formats" table — and note
