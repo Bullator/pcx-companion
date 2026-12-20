@@ -53,6 +53,11 @@ meant constructively.
   Watcom 1.9) -- new[]/delete[] only, NULL + early return as the
   failure contract; see the METACODE block in every header.
 
+## Real samples
+
+Dino's real 320x200 samples (0001_/0002_/0003_ prefixes) in
+`Bullator/pcx/samples/` are pixel-verified.
+
 ## Status
 
 Work in progress. Planned additions: a self-contained sample generator
