@@ -298,8 +298,10 @@ byte[x >> 2] |= (pixel[x] & 3) << (6 - 2 * (x & 3));
 
 - 1995 Graphic Workshop: 1 bpp x 4 planes was the usual 16-color form.
 - Current tools such as IrfanView: 4 bpp x 1 plane packed is common.
-- 2 bpp x 1 plane packed is legal on paper but practically orphaned;
-  ZSoft dropped CGA support for PC Paintbrush IV/IV Plus.
+- 2 bpp x 1 plane packed is legal on paper (spec line 135:
+  "1, 2, 4, or 8") but practically orphaned; ZSoft dropped CGA support
+  for PC Paintbrush IV/IV Plus (spec line 237: "no longer supported for
+  PC Paintbrush IV/IV Plus").
 
 Do not branch on the word "common"; branch on `BitsPerPixel` and `NPlanes`.
 
@@ -329,7 +331,7 @@ treat every field as hostile.
 
 ## 12. Further reading
 
-- ZSoft Technical Reference Manual (widely mirrored; search the title).
+- [ZSoft PCX Revision 5 (1991)](docs/PCX%20Revision%205%20-1991.TXT).
 - The PCX article on Wikipedia for the "common formats" table — and note
   what it *omits* (2 bpp among others).
 - Public version-control history of major imaging libraries' PCX

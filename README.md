@@ -35,6 +35,10 @@ meant constructively.
 
 - [COMPANION.md](COMPANION.md) — the technical document.
 
+- `docs/PCX Revision 5 -1991.TXT` -- the ZSoft PCX specification text.
+- `fixtures/generated/` -- Vibe-created PCX files for roundtrip and
+  edge-case checks.
+
 - `samples/` - sample writers, one pair of C sources per documented
   geometry (1 bpp, 1 bpp x 2 planes, 2 bpp packed, 1 bpp x 4 planes,
   4 bpp packed, 8 bpp), plus `pcx_rle.c/.h`: THE one scanline RLE,
